@@ -37,9 +37,9 @@ function writeReports(reports) {
   fs.writeFileSync(REPORTS_FILE, JSON.stringify(reports, null, 2));
 }
 
-// Serve buglens.html on root URL
+// Serve index.html on root URL
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'buglens.html'));
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // 1. GET: Load all reports
