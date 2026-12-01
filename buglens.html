@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BugLens – Internal Bug Bounty &amp; Vulnerability Disclosure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="BugLens.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <a class="brand" href="#home" aria-label="BugLens home">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r="8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+          <path
+            d="M18 18l7 7"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <circle cx="12" cy="12" r="2.5" fill="var(--sig)" />
+        </svg>
+        BugLens
+      </a>
+
+      <button
+        class="menu-btn"
+        id="menuBtn"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        Menu
+      </button>
+
+      <nav id="nav" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#report" id="reportLink">Report a bug</a>
+        <a href="#dashboard" id="dashLink">My reports</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#policy">Policy</a>
+        <a href="#login" id="authLink">Log in</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- HOME -->
+      <section class="view" id="view-home">
+        <div class="hero">
+          <div class="hero-text">
+            <h1>
+              Found a weakness in our systems? Tell us before anyone else does.
+            </h1>
+            <p>
+              BugLens is the internal portal for reporting security bugs and
+              vulnerabilities. Every valid report is triaged, fixed and
+              rewarded.
+            </p>
+            <div class="cta-row">
+              <a class="btn primary" href="#report">Report a vulnerability</a>
+              <a class="btn" href="#policy">Read the policy</a>
+            </div>
+          </div>
+
+          <div
+            class="code"
+            id="lens"
+            aria-label="Code sample with a magnifier highlighting an SQL injection bug"
+          >
+            <pre class="base"><code>app.get("/invoices", (req, res) =&gt; {
+  const id = req.query.id;
+  const sql = "SELECT * FROM invoices " +
+              "WHERE id = " + id;
+  db.query(sql, (err, rows) =&gt; {
+    res.json(rows);
+  });
+});</code></pre>
+            <pre
+              class="hl"
+              aria-hidden="true"
+            ><code>app.get("/invoices", (req, res) =&gt; {
+  const id = req.query.id;
+  <mark>const sql = "SELECT * FROM invoices " +</mark>
+  <mark>            "WHERE id = " + id;</mark>
+  db.query(sql, (err, rows) =&gt; {
+    res.json(rows);
+  });
+});</code></pre>
+            <div class="ring" aria-hidden="true"></div>
+            <p class="note" id="lensNote">
+              High · SQL injection · user input goes straight into the query
+            </p>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="steps">
+          <h2>How a report moves</h2>
+          <ol>
+            <li>
+              <strong>Submit</strong
+              ><span
+                >Describe the bug, how to reproduce it and what it
+                affects.</span
+              >
+            </li>
+            <li>
+              <strong>Review</strong
+              ><span
+                >The review team checks the report is complete and relevant
+                (triage).</span
+              >
+            </li>
+            <li>
+              <strong>Validate</strong
+              ><span
+                >They confirm the issue is real and set the final
+                severity.</span
+              >
+            </li>
+            <li>
+              <strong>Remediate</strong
+              ><span
+                >The owning team fixes it. You see each status change and
+                message.</span
+              >
+            </li>
+            <li>
+              <strong>Reward</strong
+              ><span
+                >Points reach the leaderboard once the report is resolved.</span
+              >
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- LOGIN -->
+      <section class="view" id="view-login" hidden>
+        <h1 class="page-title">Log in with your email</h1>
+        <p class="lead">
+          Demo mode: a 6-digit code is generated in this browser; no email is
+          sent. No password needed. New here? A demo account is created on first
+          login.
+        </p>
+        <p class="hint demo">
+          Use <strong>admin@company.internal</strong> to see the review-team
+          side. Any other email is a reporter.
+        </p>
+
+        <form id="emailForm" class="mini" novalidate>
+          <label
+            >Work email
+            <input
+              type="email"
+              name="email"
+              autocomplete="email"
+              required
+              placeholder="name@company.internal"
+            />
+            <small class="err" aria-live="polite"></small>
+          </label>
+          <button class="btn primary" type="submit">Send code</button>
+        </form>
+
+        <form id="codeForm" class="mini" novalidate hidden>
+          <p class="hint" id="codeHint"></p>
+          <label
+            >6-digit code
+            <input
+              name="code"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+            />
+            <small class="err" aria-live="polite"></small>
+          </label>
+          <button class="btn primary" type="submit">Log in</button>
+          <button class="btn" type="button" id="backEmail">
+            Use a different email
+          </button>
+        </form>
+      </section>
+
+      <!-- REPORT -->
+      <section class="view" id="view-report" hidden>
+        <div class="rhead">
+          <h1 class="page-title">Report a vulnerability</h1>
+          <p class="as">Reporting as <strong id="asEmail"></strong></p>
+        </div>
+
+        <div class="report-wrap">
+          <aside class="tips">
+            <h2>A report that gets fixed fast</h2>
+            <ol>
+              <li>
+                <strong>Say where it is</strong
+                ><span>The page, endpoint or screen.</span>
+              </li>
+              <li>
+                <strong>Give exact steps</strong
+                ><span>So the team can repeat it.</span>
+              </li>
+              <li>
+                <strong>Explain the impact</strong
+                ><span>What could an attacker do?</span>
+              </li>
+              <li>
+                <strong>Add evidence</strong
+                ><span>A screenshot or proof of concept helps.</span>
+              </li>
+            </ol>
+            <p class="tnote">
+              You don’t need to rate the severity. The review team sets it after
+              validating your report.
+            </p>
+            <div class="pts-mini">
+              <span>Points when resolved</span>
+              <b>Critical 500</b><b>High 300</b><b>Medium 150</b><b>Low 50</b>
+            </div>
+          </aside>
+
+          <form id="reportForm" novalidate>
+            <div class="sec">
+              <h2><span>1</span>What did you find?</h2>
+              <label
+                >Title
+                <input
+                  name="title"
+                  required
+                  minlength="8"
+                  maxlength="100"
+                  placeholder="e.g. SQL injection in /invoices endpoint"
+                />
+                <small class="err" aria-live="polite"></small>
+              </label>
+
+              <div class="grid2">
+                <label
+                  >Affected area
+                  <select name="system" required>
+                    <option value="">Choose a system</option>
+                    <option>Payments API</option>
+                    <option>Customer web app</option>
+                    <option>Admin dashboard</option>
+                    <option>Mobile app</option>
+                    <option>Internal tools</option>
+                    <option>Infrastructure</option>
+                  </select>
+                  <small class="err" aria-live="polite"></small>
+                </label>
+
+                <label
+                  >Vulnerability category
+                  <select name="type" required>
+                    <option value="">Choose a type</option>
+                    <option>SQL injection</option>
+                    <option>Cross-site scripting (XSS)</option>
+                    <option>Broken access control</option>
+                    <option>Authentication flaw</option>
+                    <option>CSRF</option>
+                    <option>Sensitive data exposure</option>
+                    <option>Misconfiguration</option>
+                    <option>Other</option>
+                  </select>
+                  <small class="err" aria-live="polite"></small>
+                </label>
+              </div>
+            </div>
+
+            <div class="sec">
+              <h2><span>2</span>Details</h2>
+              <label
+                >Description
+                <textarea
+                  name="description"
+                  rows="3"
+                  required
+                  minlength="20"
+                  placeholder="What is the weakness and where is it?"
+                ></textarea>
+                <small class="err" aria-live="polite"></small>
+              </label>
+
+              <label
+                >Steps to reproduce
+                <textarea
+                  name="steps"
+                  rows="5"
+                  required
+                  minlength="20"
+                  placeholder="1. Log in as a normal user&#10;2. Open /invoices?id=1' OR '1'='1&#10;3. All invoices are returned"
+                ></textarea>
+                <small class="err" aria-live="polite"></small>
+              </label>
+
+              <label
+                >Impact
+                <textarea
+                  name="impact"
+                  rows="3"
+                  required
+                  minlength="10"
+                  placeholder="What could an attacker do with this?"
+                ></textarea>
+                <small class="err" aria-live="polite"></small>
+              </label>
+            </div>
+
+            <div class="sec">
+              <h2><span>3</span>Evidence and confirmation</h2>
+              <label class="drop">
+                <input
+                  type="file"
+                  name="file"
+                  id="fileIn"
+                  accept="image/*,.txt,.pdf"
+                  aria-label="Supporting evidence"
+                />
+                <strong>Click to add a screenshot or proof of concept</strong>
+                <span id="fileName">PNG, JPG, TXT or PDF. Optional.</span>
+                <small class="err" aria-live="polite"></small>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" name="anon" />
+                Hide my email on the leaderboard
+              </label>
+              <label class="check">
+                <input type="checkbox" name="agree" required />
+                I only tested within scope and did not access or change other
+                people’s data.
+              </label>
+              <small class="err" id="agreeErr" aria-live="polite"></small>
+            </div>
+
+            <div class="sub">
+              <button class="btn primary" type="submit">Submit report</button>
+              <small>The review team replies within 2 working days.</small>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="view" id="view-dashboard" hidden>
+        <h1 class="page-title" id="dashTitle">My reports</h1>
+        <p class="lead" id="dashLead"></p>
+        <div class="stats" id="dashStats"></div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="q"
+            placeholder="Search by title or ID"
+            aria-label="Search reports"
+          />
+          <select id="fStatus" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option>Submitted</option>
+            <option>Under review</option>
+            <option>Validated</option>
+            <option>In remediation</option>
+            <option>Resolved</option>
+            <option>Rejected</option>
+          </select>
+          <select id="fSev" aria-label="Filter by severity">
+            <option value="">All severities</option>
+            <option>Not rated</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <select id="sortBy" aria-label="Sort reports">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="severity">Severity</option>
+            <option value="title">Title A to Z</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden></p>
+        <aside class="detail" id="detail" hidden></aside>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section class="view" id="view-leaderboard" hidden>
+        <h1 class="page-title">Leaderboard</h1>
+        <p class="lead">
+          Points are awarded when a report is resolved, based on its final
+          severity. Reporters who hide their email are not listed.
+        </p>
+        <ol class="board" id="board"></ol>
+      </section>
+
+      <!-- POLICY -->
+      <section class="view" id="view-policy" hidden>
+        <h1 class="page-title">Disclosure policy</h1>
+        <div class="policy">
+          <div>
+            <h2>In scope</h2>
+            <ul>
+              <li>Payments API and customer web app</li>
+              <li>Admin dashboard and internal tools</li>
+              <li>Mobile app and supporting infrastructure</li>
+            </ul>
+
+            <h2>Out of scope</h2>
+            <ul>
+              <li>Denial-of-service or load testing</li>
+              <li>Social engineering of colleagues</li>
+              <li>Accessing or changing other users’ data</li>
+              <li>Physical attacks</li>
+            </ul>
+          </div>
+
+          <div>
+            <h2>Rewards</h2>
+            <table class="rw">
+              <tbody>
+                <tr>
+                  <th>Critical</th>
+                  <td>500 points</td>
+                </tr>
+                <tr>
+                  <th>High</th>
+                  <td>300 points</td>
+                </tr>
+                <tr>
+                  <th>Medium</th>
+                  <td>150 points</td>
+                </tr>
+                <tr>
+                  <th>Low</th>
+                  <td>50 points</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>Our commitments</h2>
+            <ul>
+              <li>First response within 2 working days</li>
+              <li>No action against good-faith reporters</li>
+              <li>Please keep details private until the fix is released</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      BugLens · Internal security portal. Report problems to
+      security@company.internal
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="BugLens.js" src="server.js"></script>
+  </body>
+</html>

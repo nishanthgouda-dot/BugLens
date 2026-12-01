@@ -1,0 +1,13 @@
+{
+  "name": "buglens-backend",
+  "version": "1.0.0",
+  "description": "Backend server for BugLens Bug Bounty & Vulnerability Disclosure Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
