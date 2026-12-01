@@ -192,11 +192,12 @@ const SEED = [
   ),
 ];
 let reports = [];
-const API_URL = "http://localhost:5001";
+// Use same-origin API routes so local and Render deployments share this build.
+const API_URL = "";
 // Ask our backend server for the list of reports
 async function loadReportsFromBackend() {
   try {
-    const response = await fetch("http://localhost:5001/api/reports");
+    const response = await fetch(`${API_URL}/api/reports`);
     if (response.ok) {
       reports = await response.json();
       renderStats();
@@ -365,7 +366,7 @@ form.addEventListener("submit", async (e) => {
   };
 
   try {
-    const response = await fetch("http://localhost:5001/api/reports", {
+    const response = await fetch(`${API_URL}/api/reports`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newReportData),
@@ -690,7 +691,7 @@ if (save_Btn) {
     const updatedSeverity = sevSelect.value;
     const updatedStatus = statusSelect.value;
 
-    const res = await fetch(`http://localhost:5001/api/reports/${encodeURIComponent(r.id)}`, {
+    const res = await fetch(`${API_URL}/api/reports/${encodeURIComponent(r.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -976,7 +977,7 @@ emailForm.addEventListener("submit", async (e) => {
   setErr(emailForm, "");
 
   try {
-    const res = await fetch("http://localhost:5001/api/auth/send-code", {
+    const res = await fetch(`${API_URL}/api/auth/send-code`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
@@ -1009,7 +1010,7 @@ codeForm.addEventListener("submit", async (e) => {
   }
 
   try {
-    const res = await fetch("http://localhost:5001/api/auth/verify", {
+    const res = await fetch(`${API_URL}/api/auth/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: pending.email, code }),

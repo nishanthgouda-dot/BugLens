@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 
 // Middleware
 app.use(cors());
@@ -177,5 +177,5 @@ app.post('/api/auth/verify', (req, res) => {
 
 // Start the server (always keep this at the bottom)
 app.listen(PORT, () => {
-  console.log(`BugLens backend server running on http://localhost:${PORT}`);
+  console.log(`BugLens server listening on port ${PORT}`);
 });
